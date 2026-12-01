@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e3eae7">
+<title>畢氏定理｜互動簡報</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+  color: #182b35;
+  background: #e3eae7;
+  --navy: #101f35;
+  --paper: #f6f5ed;
+  --mint: #7cf0ce;
+  --gold: #fbc576;
+  --blue: #adc9ff;
+  --muted: #c1d1e1;
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  padding: 10px 10px max(10px,env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background: radial-gradient(ellipse at 50% 33%,#f6f7f1 0,transparent 68%);
+}
+button,select,input { font: inherit; }
+button,select { cursor: pointer; }
+button:focus-visible,select:focus-visible,input:focus-visible {
+  outline: 3px solid #128973;
+  outline-offset: 2px;
+}
+.stage :focus-visible { outline-color: var(--gold); }
+.player {
+  width: min(100%, 470px, max(252px, calc((100svh - 143px) * .5625)));
+  min-width: 0;
+}
+.player-header,.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.player-header { min-height: 36px; margin-bottom: 7px; gap: 10px; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.brand svg { width: 24px; height: 24px; }
+.chapter-select {
+  max-width: 57%;
+  min-height: 32px;
+  color: #253e47;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid #aebebb;
+  border-radius: 6px;
+  background: #f6f8f3;
+  padding: 4px 4px 4px 7px;
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  color: var(--paper);
+  background: var(--navy);
+  border-radius: 15px;
+  box-shadow: 0 16px 45px #1c383a27, 0 0 0 1px #0d203c20;
+}
+.player:fullscreen {
+  display: grid;
+  grid-template-columns: min(calc(100vw - 20px), 560px, max(252px, calc((100svh - 130px) * .5625)));
+  align-content: safe center;
+  justify-content: center;
+  background: #e3eae7;
+  overflow: auto;
+}
+.slide {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: none;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  padding: 9cqw 7.5cqw 27cqw;
+  background-color: var(--navy);
+  background-image: radial-gradient(ellipse at 95% 85%,#173e50 0,transparent 60%);
+}
+.slide.active { display: grid; }
+.slide.light {
+  color: #142a36;
+  background-color: #f3f3e8;
+  background-image: radial-gradient(ellipse at 100% 60%,#d9ece4 0,transparent 65%);
+}
+.slide.finish { background-image: radial-gradient(ellipse at 45% 52%,#204b57 0,transparent 65%); }
+.slide.transition { animation: enter .42s ease-out both; }
+@keyframes enter { from { opacity: .2; clip-path: inset(0 0 0 12%); } to { opacity: 1; clip-path: inset(0); } }
+.slide header { position: relative; z-index: 1; }
+.kicker {
+  display: flex;
+  gap: .7em;
+  align-items: center;
+  margin: 0 0 3.1cqw;
+  color: var(--mint);
+  font-size: 3.45cqw;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.light .kicker { color: #075c58; }
+.kicker::before { content: ""; width: 5cqw; height: 2px; background: currentColor; }
+h1,h2,p { margin: 0; }
+h1,h2 { font-weight: 900; line-height: 1.12; letter-spacing: -.04em; }
+h1 { font-size: 16.5cqw; }
+h2 { font-size: 10.25cqw; }
+.deck { margin-top: 2.6cqw; color: var(--muted); font-size: 4.05cqw; line-height: 1.45; font-weight: 550; }
+.light .deck { color: #345660; }
+.art {
+  min-height: 0;
+  align-self: stretch;
+  margin: 2.5cqw -1cqw 1.5cqw;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.art svg { width: 100%; height: 100%; min-height: 0; display: block; overflow: visible; }
+svg text { font-family: inherit; }
+.diagram-label { font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.math { font-family: Georgia,"Times New Roman",serif; font-weight: 700; letter-spacing: -.045em; }
+.formula {
+  border-top: 1px solid #ffffff38;
+  padding-top: 2.8cqw;
+  min-height: 15cqw;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 1cqw;
+  font-size: 8cqw;
+  line-height: 1.05;
+}
+.formula small { font-family: inherit; font-weight: 650; font-size: 3.4cqw; line-height: 1.4; letter-spacing: .02em; color: var(--muted); }
+.light .formula { border-color: #28474f42; }
+.light .formula small { color: #345660; }
+.hero-formula { font-size: 9.3cqw; }
+.ta { color: var(--mint); }
+.tb { color: var(--gold); }
+.tc { color: var(--blue); }
+.light .ta { color: #096258; }
+.light .tb { color: #81450c; }
+.light .tc { color: #264d93; }
+.caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 5cqw;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  min-height: 16.6cqw;
+  display: grid;
+  place-items: center;
+  padding: 2.8cqw 3.3cqw;
+  border: 1px solid #d9e7e52c;
+  border-radius: 8px;
+  background: #0a1928;
+  color: #f9faf4;
+  text-align: center;
+  font-size: 4.15cqw;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.actions { display: grid; gap: 1.5cqw; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 1.7cqw; }
+.pill,.quiz-option {
+  border-radius: 7px;
+  min-height: max(35px,9.6cqw);
+  line-height: 1.25;
+  font-size: 3.7cqw;
+  font-weight: 750;
+  padding: 1.2cqw;
+  background: #fdfdf4;
+  border: 1px solid #668780;
+  color: #1c3f45;
+}
+.pill[aria-pressed="true"] { background: #174c49; border-color: #174c49; color: #fff; }
+.result {
+  text-align: center;
+  font-size: 3.45cqw;
+  min-height: 4.6cqw;
+  font-weight: 750;
+  color: #254e55;
+}
+.sliders { display: grid; gap: 1.1cqw; }
+.slider { display: grid; grid-template-columns: 17cqw 1fr; align-items: center; min-height: 7cqw; font-size: 3.9cqw; font-weight: 750; }
+.slider input { width: 100%; min-width: 0; min-height: 24px; margin: 0; accent-color: var(--mint); cursor: pointer; }
+.slider:nth-child(2) input { accent-color: var(--gold); }
+.lab-equation {
+  text-align: center;
+  color: var(--blue);
+  border-top: 1px solid #ffffff38;
+  padding-top: 2cqw;
+  font-size: 5.75cqw;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.quiz-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.7cqw; }
+.quiz-option { font-size: 4.1cqw; }
+.quiz-option[data-state="right"] { border-color: #096258; background: #caeade; color: #124b36; }
+.quiz-option[data-state="wrong"] { border-color: #b8563b; background: #f8dece; color: #783222; }
+.quiz-feedback { color: #284b53; line-height: 1.4; font-size: 3.45cqw; min-height: 9.7cqw; font-weight: 650; }
+.controls {
+  min-height: 45px;
+  gap: 2px;
+  margin-top: 0;
+  justify-content: flex-start;
+}
+.control {
+  border: 0;
+  padding: 0;
+  width: 40px;
+  min-height: 41px;
+  display: grid;
+  place-items: center;
+  color: #193747;
+  background: transparent;
+  border-radius: 7px;
+}
+.control:hover { background: #d4e2dc; }
+.control:disabled { opacity: .35; cursor: default; }
+.control svg { width: 19px; height: 19px; }
+.control.primary { color: #fff; background: #183c48; width: 42px; }
+.control.primary:hover { background: #276070; }
+.control.primary svg { width: 22px; height: 22px; }
+.time { margin: 0 3px 0 auto; font: 650 12px/1 ui-monospace,monospace; white-space: nowrap; }
+.scrub {
+  display: block;
+  width: 100%;
+  margin: 5px 0 1px;
+  height: 23px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.scrub::-webkit-slider-runnable-track {
+  border-radius: 4px;
+  height: 5px;
+  background: linear-gradient(to right,#1b756c 0 var(--percent),#abbfba var(--percent) 100%);
+}
+.scrub::-moz-range-track {
+  border-radius: 4px;
+  height: 5px;
+  background: linear-gradient(to right,#1b756c 0 var(--percent),#abbfba var(--percent) 100%);
+}
+.scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  margin-top: -4px;
+  background: #1b756c;
+}
+.scrub::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #1b756c; }
+.reveal { opacity: .13; transition: opacity .55s ease; }
+.reveal.shown { opacity: 1; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .slide.transition { animation: none; }
+  .reveal { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <pattern id="fine-grid" width="15" height="15" patternUnits="userSpaceOnUse">
+      <path d="M15 0H0V15" fill="none" stroke="#8ec6c0" stroke-opacity=".23" stroke-width="1"/>
+    </pattern>
+    <pattern id="square-grid" x="31" y="114" width="27" height="27" patternUnits="userSpaceOnUse">
+      <path d="M27 0H0V27" fill="none" stroke="#142a36" stroke-opacity=".25" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="c-grid" x="0" y="0" width="27" height="27" patternUnits="userSpaceOnUse" patternTransform="matrix(.8 .6 -.6 .8 193 6)">
+      <path d="M27 0H0V27" fill="none" stroke="#15376f" stroke-opacity=".28" stroke-width="1.3"/>
+    </pattern>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 4.8 20 12 8 19.2Z" fill="currentColor"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="M6 5v14m12-13L9 12l9 6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<main class="player" aria-label="畢氏定理互動簡報播放器">
+  <div class="player-header">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4l16 16Z" fill="#173d49" stroke="#173d49" stroke-width="2" stroke-linejoin="round"/><path d="M6 14h4v4" fill="none" stroke="#91eed4" stroke-width="1.5"/></svg>
+      畢氏定理
+    </div>
+    <select class="chapter-select" id="chapter" aria-label="跳到指定章節"></select>
+  </div>
+
+  <div class="stage" id="stage" aria-label="直式簡報畫面">
+    <section class="slide active" aria-labelledby="title-0">
+      <header>
+        <p class="kicker">從一條捷徑開始</p>
+        <h1 id="title-0">畢氏定理</h1>
+        <p class="deck">一條斜線有多長？</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 270" role="img" aria-label="直角三角形的兩股長三與四，斜邊長五">
+          <rect x="11" y="12" width="328" height="242" rx="5" fill="url(#fine-grid)" stroke="#a0dbc544"/>
+          <path d="M61 213V39l232 174Z" fill="#21545f" stroke="#6c9c9b" stroke-width="2"/>
+          <path d="M61 39v174" fill="none" stroke="#7cf0ce" stroke-width="4"/>
+          <path d="M61 213h232" fill="none" stroke="#fbc576" stroke-width="4"/>
+          <path d="M62 192h21v21" fill="none" stroke="#f7faf2" stroke-width="2"/>
+          <path id="hero-line" d="M61 39l232 174" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="#adc9ff" stroke-width="5" stroke-linecap="round"/>
+          <g fill="#f5faf3"><circle cx="61" cy="39" r="4"/><circle cx="61" cy="213" r="4"/><circle cx="293" cy="213" r="4"/></g>
+          <text x="36" y="123" fill="#7cf0ce" font-size="23" class="diagram-label">3</text>
+          <text x="177" y="238" fill="#fbc576" font-size="23" class="diagram-label">4</text>
+          <g data-reveal="1">
+            <circle cx="177" cy="126" r="21" fill="#adc9ff"/>
+            <text x="177" y="126" fill="#162943" font-size="23" class="diagram-label">5</text>
+          </g>
+        </svg>
+      </div>
+      <div class="formula hero-formula math"><div><span class="ta">a²</span> + <span class="tb">b²</span> = <span class="tc">c²</span></div></div>
+    </section>
+
+    <section class="slide light" aria-labelledby="title-1" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">辨認三條邊</p>
+        <h2 id="title-1">先找到直角</h2>
+        <p class="deck">兩股夾成 90°，直角對面是斜邊。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 282" role="img" aria-label="綠色 a 和橘色 b 夾成直角，藍色 c 位於直角對面">
+          <path d="M62 226V50l235 176Z" fill="#d9e7dd" stroke="#7c9996" stroke-width="2"/>
+          <g data-reveal="0"><path d="M63 200h25v25" fill="none" stroke="#1e4149" stroke-width="3"/><text x="120" y="180" fill="#26464e" font-size="17" class="diagram-label">90°</text></g>
+          <g data-reveal="1">
+            <path d="M62 50v176" stroke="#087364" stroke-width="6"/>
+            <path d="M62 226h235" stroke="#b06318" stroke-width="6"/>
+            <text x="35" y="140" fill="#086255" font-size="28" class="diagram-label math">a</text>
+            <text x="180" y="255" fill="#81450c" font-size="28" class="diagram-label math">b</text>
+          </g>
+          <g data-reveal="2">
+            <path d="M62 50l235 176" stroke="#365a9e" stroke-width="6" stroke-linecap="round"/>
+            <text x="196" y="118" fill="#264d93" font-size="28" class="diagram-label math">c</text>
+          </g>
+        </svg>
+      </div>
+      <div class="formula"><small><span class="ta">a、b 是兩股</span>　／　<span class="tc">c 是斜邊</span></small></div>
+    </section>
+
+    <section class="slide" aria-labelledby="title-2" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">把平方畫出來</p>
+        <h2 id="title-2">三邊、三個正方形</h2>
+        <p class="deck">邊長的平方，就是正方形的面積。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="15 -5 310 321" role="img" aria-label="兩股外側正方形面積分別為九與十六，斜邊外側正方形面積為二十五">
+          <g data-reveal="1">
+            <rect x="31" y="114" width="81" height="81" fill="#7cf0ce" stroke="#a7f7e1" stroke-width="2"/>
+            <rect x="31" y="114" width="81" height="81" fill="url(#square-grid)"/>
+            <rect x="112" y="195" width="108" height="108" fill="#fbc576" stroke="#ffe0a6" stroke-width="2"/>
+            <rect x="112" y="195" width="108" height="108" fill="url(#square-grid)"/>
+            <text x="72" y="154" fill="#103a36" font-size="31" class="diagram-label">9</text>
+            <text x="166" y="249" fill="#53350c" font-size="33" class="diagram-label">16</text>
+          </g>
+          <g data-reveal="2">
+            <path d="M112 114 193 6 301 87 220 195Z" fill="#adc9ff" stroke="#cfdefc" stroke-width="2"/>
+            <path d="M112 114 193 6 301 87 220 195Z" fill="url(#c-grid)"/>
+            <text x="207" y="100" fill="#173669" font-size="39" class="diagram-label">25</text>
+          </g>
+          <path d="M112 114V195H220Z" fill="#16334a" stroke="#f5faf0" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M113 179h15v15" fill="none" stroke="#f5faf0" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="formula math"><div><span class="ta">3²</span> + <span class="tb">4²</span> = <span class="tc">5²</span></div><small>9 + 16 = 25 平方單位</small></div>
+    </section>
+
+    <section class="slide light" aria-labelledby="title-3" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">用拼圖看證明</p>
+        <h2 id="title-3">同一塊空白面積</h2>
+        <p class="deck">外框相同，移動同樣的四塊三角形。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 272" role="img" aria-labelledby="proof-svg-title">
+          <title id="proof-svg-title">四塊全等直角三角形在同一外框內重新排列</title>
+          <rect x="56" y="12" width="238" height="238" fill="#fefcf2"/>
+          <g id="proof-a-background" fill="#b1c9fc">
+            <path d="M158 12 294 114 192 250 56 148Z"/>
+          </g>
+          <g id="proof-b-background">
+            <rect x="158" y="12" width="136" height="136" fill="#ffca83"/>
+            <rect x="56" y="148" width="102" height="102" fill="#8ed9be"/>
+          </g>
+          <g id="proof-pieces" fill="#3d7779" stroke="#d8ede4" stroke-width="1.65" stroke-linejoin="round">
+            <path d="M0 0h102L0 136Z"/><path d="M0 0h102L0 136Z"/><path d="M0 0h102L0 136Z"/><path d="M0 0h102L0 136Z"/>
+          </g>
+          <rect x="56" y="12" width="238" height="238" fill="none" stroke="#264b51" stroke-width="2.5"/>
+          <g id="proof-a-label" fill="#203e72"><text x="175" y="130" font-size="41" class="diagram-label math">c²</text></g>
+          <g id="proof-b-label" fill="#183b37">
+            <text x="107" y="198" font-size="32" class="diagram-label math">a²</text>
+            <text x="225" y="80" font-size="39" class="diagram-label math">b²</text>
+          </g>
+        </svg>
+      </div>
+      <div class="actions">
+        <div class="segmented" role="group" aria-label="選擇四塊三角形的排列">
+          <button class="pill proof-button" type="button" data-layout="0" aria-pressed="true">看斜邊平方</button>
+          <button class="pill proof-button" type="button" data-layout="1" aria-pressed="false">看兩股平方</button>
+        </div>
+        <p class="result" id="proof-result">剩下的面積是 c²</p>
+      </div>
+    </section>
+
+    <section class="slide" aria-labelledby="title-4" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">生活應用</p>
+        <h2 id="title-4">庭院要牽多長的線？</h2>
+        <p class="deck">一個長 8 公尺、寬 6 公尺的長方形庭院。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 262" role="img" aria-label="八公尺乘六公尺的庭院，兩個對角間的距離為十公尺">
+          <path d="M18 19H332V248H18Z" fill="url(#fine-grid)"/>
+          <rect x="53" y="22" width="244" height="183" rx="1" fill="#183f4a" stroke="#9bcec4" stroke-width="2"/>
+          <path d="M54 23h242M54 23v181" fill="none" stroke="#d9ece6" stroke-dasharray="3 7" stroke-width="2"/>
+          <path d="M53 22v183" stroke="#7cf0ce" stroke-width="4"/>
+          <path d="M53 205h244" stroke="#fbc576" stroke-width="4"/>
+          <path d="M54 188h17v16" fill="none" stroke="#f5faf0" stroke-width="2"/>
+          <path id="yard-line" d="M53 22l244 183" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="#adc9ff" stroke-width="5"/>
+          <circle cx="53" cy="22" r="5" fill="#fff"/><circle cx="297" cy="205" r="5" fill="#fff"/>
+          <text x="26" y="113" fill="#7cf0ce" font-size="17" class="diagram-label">6 m</text>
+          <text x="175" y="231" fill="#fbc576" font-size="17" class="diagram-label">8 m</text>
+          <g data-reveal="2">
+            <rect x="129" y="94" width="92" height="38" rx="19" fill="#adc9ff"/>
+            <text x="175" y="113" fill="#16345d" font-size="22" class="diagram-label">10 m</text>
+          </g>
+        </svg>
+      </div>
+      <div class="formula math"><div data-reveal="1">6² + 8² = 100</div><small data-reveal="2">開平方根，線長為 √100 = 10 公尺。</small></div>
+    </section>
+
+    <section class="slide" aria-labelledby="title-5" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">動手試一次</p>
+        <h2 id="title-5">改變兩股的長度</h2>
+        <p class="deck">拖曳任一滑桿，觀察斜邊怎麼變。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 238" role="img" aria-labelledby="lab-svg-title">
+          <title id="lab-svg-title">隨兩股長度變化的直角三角形</title>
+          <rect x="12" y="10" width="326" height="216" fill="url(#fine-grid)" stroke="#91c1b94a"/>
+          <path id="lab-triangle" fill="#23515a"/>
+          <path id="lab-a-line" stroke="#7cf0ce" stroke-width="4"/>
+          <path id="lab-b-line" stroke="#fbc576" stroke-width="4"/>
+          <path id="lab-c-line" stroke="#adc9ff" stroke-width="4"/>
+          <path id="lab-corner" fill="none" stroke="#f6faf5" stroke-width="2"/>
+          <text id="lab-a-label" x="29" fill="#7cf0ce" font-size="17" class="diagram-label math">a</text>
+          <text id="lab-b-label" y="204" fill="#fbc576" font-size="17" class="diagram-label math">b</text>
+          <text id="lab-c-label" fill="#adc9ff" font-size="18" class="diagram-label math">c</text>
+        </svg>
+      </div>
+      <div class="actions">
+        <div class="sliders">
+          <label class="slider ta"><span>股 a = <output id="lab-a-value" for="lab-a">3</output></span><input id="lab-a" type="range" aria-label="股 a 的長度" min="1" max="12" value="3"></label>
+          <label class="slider tb"><span>股 b = <output id="lab-b-value" for="lab-b">4</output></span><input id="lab-b" type="range" aria-label="股 b 的長度" min="1" max="12" value="4"></label>
+        </div>
+        <p class="lab-equation math" id="lab-result" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="slide light" aria-labelledby="title-6" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">自我檢測</p>
+        <h2 id="title-6">斜邊有多長？</h2>
+        <p class="deck">一個直角三角形，兩股分別是 5 和 12。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 208" role="img" aria-label="短股長五，另一股長十二，請求出斜邊">
+          <path d="M53 43V148H305Z" fill="#d3e6df" stroke="#548281" stroke-width="2"/>
+          <path d="M53 43v105" stroke="#087364" stroke-width="5"/>
+          <path d="M53 148h252" stroke="#b06318" stroke-width="5"/>
+          <path d="M53 43l252 105" stroke="#365a9e" stroke-width="5"/>
+          <path d="M53 130h18v18" fill="none" stroke="#365452" stroke-width="2"/>
+          <text x="33" y="93" font-size="22" fill="#096258" class="diagram-label">5</text>
+          <text x="179" y="171" font-size="22" fill="#81450c" class="diagram-label">12</text>
+          <circle cx="179" cy="95" r="21" fill="#264d93"/>
+          <text id="quiz-mark" x="179" y="95" font-size="21" fill="#fff" class="diagram-label">？</text>
+        </svg>
+      </div>
+      <div class="actions">
+        <div class="quiz-options" role="group" aria-label="選擇斜邊長度">
+          <button type="button" class="quiz-option" data-answer="7">7</button>
+          <button type="button" class="quiz-option" data-answer="13">13</button>
+          <button type="button" class="quiz-option" data-answer="17">17</button>
+        </div>
+        <p class="quiz-feedback" id="quiz-feedback" aria-live="polite">選一個答案，即可看解析。</p>
+      </div>
+    </section>
+
+    <section class="slide finish" aria-labelledby="title-7" aria-hidden="true" inert>
+      <header>
+        <p class="kicker">回顧</p>
+        <h2 id="title-7">從直角找出斜邊</h2>
+        <p class="deck">兩股平方相加，再開平方根。</p>
+      </header>
+      <div class="art">
+        <svg viewBox="0 0 350 245" role="img" aria-label="先辨認直角與兩股，再把兩股平方相加，最後開平方根">
+          <path d="M41 42v160" stroke="#679e9d" stroke-width="2" stroke-dasharray="3 5"/>
+          <g data-reveal="0">
+            <circle cx="41" cy="42" r="18" fill="#7cf0ce"/><text x="41" y="42" class="diagram-label" font-size="16" fill="#153a37">1</text>
+            <text x="72" y="49" font-size="21" fill="#f6f7ed" font-weight="750">找出 90° 與兩股</text>
+          </g>
+          <g data-reveal="1">
+            <circle cx="41" cy="120" r="18" fill="#fbc576"/><text x="41" y="120" class="diagram-label" font-size="16" fill="#4f3209">2</text>
+            <text x="72" y="127" font-size="21" fill="#f6f7ed" font-weight="750">將 a² 與 b² 相加</text>
+          </g>
+          <g data-reveal="2">
+            <circle cx="41" cy="198" r="18" fill="#adc9ff"/><text x="41" y="198" class="diagram-label" font-size="16" fill="#173669">3</text>
+            <text x="72" y="205" font-size="21" fill="#f6f7ed" font-weight="750">開平方根，得到 c</text>
+          </g>
+        </svg>
+      </div>
+      <div class="formula math"><div><span class="tc">c</span> = √(<span class="ta">a²</span> + <span class="tb">b²</span>)</div><small>適用於直角三角形</small></div>
+    </section>
+
+    <div class="caption" id="caption">沿兩條互相垂直的路走，或直接走斜線，哪一條路更短？</div>
+  </div>
+  <label class="visually-hidden" for="scrub">播放進度</label>
+  <input class="scrub" id="scrub" type="range" min="0" max="122" step=".1" value="0" style="--percent:0%">
+  <div class="controls" role="group" aria-label="播放控制">
+    <button class="control" type="button" id="prev" aria-label="上一章" title="上一章"><svg aria-hidden="true"><use href="#icon-prev"/></svg></button>
+    <button class="control primary" type="button" id="play" aria-label="暫停" title="暫停（空白鍵）"><svg aria-hidden="true"><use href="#icon-pause"/></svg></button>
+    <button class="control" type="button" id="next" aria-label="下一章" title="下一章"><svg aria-hidden="true"><use href="#icon-next"/></svg></button>
+    <span class="time" id="time">0:00 / 2:02</span>
+    <button class="control" type="button" id="fullscreen" aria-label="全螢幕" title="全螢幕"><svg aria-hidden="true"><use href="#icon-full"/></svg></button>
+  </div>
+  <noscript>請啟用 JavaScript，以播放簡報並操作互動圖形。</noscript>
+</main>
+
+<script>
+"use strict";
+const chapters = [
+  { name: "一條捷徑", duration: 11, cues: [
+    [0, "沿兩條互相垂直的路走，或直接走斜線，哪一條路更短？"],
+    [5, "兩條直路各走 3 和 4 個單位，斜著走只要 5 個單位。"]
+  ] },
+  { name: "認識直角與斜邊", duration: 14, cues: [
+    [0, "畢氏定理適用於有一個 90° 角的直角三角形。"],
+    [4, "圍成直角的兩條邊叫作兩股，分別記作 a 和 b。"],
+    [9, "直角對面的邊叫作斜邊，記作 c，也是三邊中最長的一邊。"]
+  ] },
+  { name: "看見平方", duration: 15, cues: [
+    [0, "在三條邊的外側，各畫一個以那條邊為邊長的正方形。"],
+    [4, "兩股長 3 和 4，正方形的面積分別是 9 和 16。"],
+    [9, "斜邊上的面積是 25，剛好等於 9 加 16。"]
+  ] },
+  { name: "面積拼圖證明", duration: 22, cues: [
+    [0, "用四塊一模一樣的直角三角形，拼在邊長為 a + b 的外框內。"],
+    [4.5, "中央四邊都是斜邊 c。每個角是 180° 減去兩個銳角，也就是 90°。"],
+    [9, "因此，第一種拼法留下的正方形面積是 c²。"],
+    [12, "移動三角形後，剩下兩個正方形，面積分別是 a² 和 b²。"],
+    [17, "外框和四塊三角形的總面積都相同，所以兩種拼法的空白面積相等。"]
+  ] },
+  { name: "生活算例", duration: 16, cues: [
+    [0, "想從長方形庭院的一角牽線到對角，兩股是 6 和 8 公尺。"],
+    [5, "把兩股各自平方再相加，得到 36 + 64 = 100。"],
+    [10, "100 是斜邊的平方。開平方根後，得到線長 10 公尺。"]
+  ] },
+  { name: "滑桿實驗", duration: 16, cues: [
+    [0, "固定其中一股，拉長另一股，猜猜斜邊會怎麼變。"],
+    [6, "拖曳滑桿可以暫停簡報，並即時重新計算斜邊。"],
+    [11, "試試把兩股設成 6 和 8，看看能不能重現庭院的算例。"]
+  ] },
+  { name: "自我檢測", duration: 16, cues: [
+    [0, "兩股是 5 和 12。請從三個選項中找出斜邊長度。"],
+    [5, "先算 5² 和 12²，把兩個結果相加。"],
+    [10, "斜邊平方是 169。哪個正數的平方等於 169？"]
+  ] },
+  { name: "重點回顧", duration: 12, cues: [
+    [0, "遇到直角三角形，先辨認直角，再找出圍成直角的兩股。"],
+    [4, "把兩股各自平方後相加，就得到斜邊的平方。"],
+    [8, "最後開平方根，就能從兩股算出斜邊長度。"]
+  ] }
+];
+const get = id => document.getElementById(id);
+const slides = [...document.querySelectorAll(".slide")];
+const chapterSelect = get("chapter");
+const player = document.querySelector(".player");
+const caption = get("caption");
+const scrub = get("scrub");
+const playButton = get("play");
+const previousButton = get("prev");
+const nextButton = get("next");
+const elapsed = get("time");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const proofButtons = [...document.querySelectorAll(".proof-button")];
+const proofPieces = [...get("proof-pieces").children];
+const quizButtons = [...document.querySelectorAll(".quiz-option")];
+const aInput = get("lab-a");
+const bInput = get("lab-b");
+
+let duration = 0;
+for (const [index, chapter] of chapters.entries()) {
+  chapter.start = duration;
+  duration += chapter.duration;
+  chapterSelect.add(new Option((index + 1) + "　" + chapter.name, index));
+}
+scrub.max = duration;
+
+let currentTime = 0;
+let chapterIndex = -1;
+let cueIndex = -1;
+let playing = true;
+let lastFrame = 0;
+let proofOverride = null;
+let proofPosition = 0;
+let quizLocked = false;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const smooth = value => value * value * (3 - 2 * value);
+const clock = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+
+function updateControls() {
+  const atEnd = currentTime >= duration;
+  const verb = atEnd ? "重播" : playing ? "暫停" : "播放";
+  playButton.querySelector("use").setAttribute("href", atEnd ? "#icon-replay" : playing ? "#icon-pause" : "#icon-play");
+  playButton.setAttribute("aria-label", verb);
+  playButton.title = verb + "（空白鍵）";
+  previousButton.disabled = chapterIndex <= 0;
+  nextButton.disabled = chapterIndex >= chapters.length - 1;
+}
+
+function changeChapter(index) {
+  const previousSlide = slides[chapterIndex];
+  if (previousSlide?.contains(document.activeElement)) {
+    playButton.focus({ preventScroll: true });
+  }
+  slides.forEach((slide, position) => {
+    const active = index === position;
+    slide.classList.toggle("active", active);
+    slide.classList.toggle("transition", active && chapterIndex >= 0);
+    slide.inert = !active;
+    slide.setAttribute("aria-hidden", String(!active));
+  });
+  chapterIndex = index;
+  cueIndex = -1;
+  proofOverride = null;
+  chapterSelect.value = index;
+  updateControls();
+}
+
+function renderProof(fraction) {
+  const first = [[56,12],[294,12],[294,250],[56,250]];
+  const second = [[56,12],[294,148],[158,148],[158,250]];
+  proofPieces.forEach((piece, index) => {
+    const [x,y] = first[index].map((coordinate, axis) => coordinate + (second[index][axis] - coordinate) * fraction);
+    piece.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + 90 * index + ")");
+  });
+  const firstAlpha = clamp(1 - 5 * fraction, 0, 1);
+  const secondAlpha = clamp(5 * fraction - 4, 0, 1);
+  for (const part of ["background", "label"]) {
+    get("proof-a-" + part).style.opacity = firstAlpha;
+    get("proof-b-" + part).style.opacity = secondAlpha;
+  }
+  const layout = fraction < .5 ? 0 : 1;
+  proofButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === layout)));
+  get("proof-result").textContent = layout ? "剩下的面積是 a² + b²" : "剩下的面積是 c²";
+}
+
+function updateLab() {
+  const a = Number(aInput.value);
+  const b = Number(bInput.value);
+  const factor = Math.min(13.2, 260 / b, 158 / a);
+  const x = 46 + b * factor;
+  const y = 186 - a * factor;
+  get("lab-a-value").value = a;
+  get("lab-b-value").value = b;
+  get("lab-triangle").setAttribute("d", "M46 " + y + "V186H" + x + "Z");
+  get("lab-a-line").setAttribute("d", "M46 " + y + "V186");
+  get("lab-b-line").setAttribute("d", "M46 186H" + x);
+  get("lab-c-line").setAttribute("d", "M46 " + y + "L" + x + " 186");
+  const corner = Math.min(15, factor * Math.min(a,b) * .65);
+  get("lab-corner").setAttribute("d", "M46 " + (186 - corner) + "h" + corner + "v" + corner);
+  get("lab-a-label").setAttribute("y", (y + 186) / 2);
+  get("lab-b-label").setAttribute("x", (x + 46) / 2);
+  get("lab-c-label").setAttribute("x", (x + 46) / 2 + 13);
+  get("lab-c-label").setAttribute("y", (y + 186) / 2 - 13);
+  const area = a * a + b * b;
+  const c = Math.sqrt(area);
+  const length = Number.isInteger(c) ? " = " + c : " ≈ " + c.toFixed(2);
+  get("lab-result").textContent = "c = √(" + a + "² + " + b + "²) = √" + area + length;
+  get("lab-svg-title").textContent = "兩股長 " + a + " 與 " + b + "，斜邊" + (Number.isInteger(c) ? "長 " + c : "約長 " + c.toFixed(2));
+}
+
+function render(seconds) {
+  currentTime = clamp(seconds, 0, duration);
+  const index = chapters.findLastIndex(chapter => currentTime >= chapter.start);
+  if (index !== chapterIndex) changeChapter(index);
+  const chapter = chapters[index];
+  const local = currentTime - chapter.start;
+  const cue = chapter.cues.findLastIndex(([offset]) => local >= offset);
+  if (cue !== cueIndex) {
+    cueIndex = cue;
+    caption.textContent = chapter.cues[cue][1];
+    slides[index].querySelectorAll("[data-reveal]").forEach(element => {
+      element.classList.toggle("shown", cue >= Number(element.dataset.reveal));
+    });
+  }
+  if (index === 0) {
+    const amount = motion.matches ? 1 : smooth(clamp((local - .4) / 3.8, 0, 1));
+    get("hero-line").setAttribute("stroke-dashoffset", 1 - amount);
+  }
+  if (index === 3 && proofOverride === null) {
+    proofPosition = motion.matches ? Number(local >= 11) : smooth(clamp((local - 10) / 1.7, 0, 1));
+    renderProof(proofPosition);
+  }
+  if (index === 4) {
+    const amount = motion.matches ? Number(local >= 1) : smooth(clamp((local - .5) / 3.7, 0, 1));
+    get("yard-line").setAttribute("stroke-dashoffset", 1 - amount);
+  }
+  scrub.value = currentTime;
+  scrub.style.setProperty("--percent", (currentTime / duration * 100) + "%");
+  const stamp = clock(currentTime) + " / " + clock(duration);
+  const accessibleTime = clock(currentTime) + "，章節：" + chapter.name;
+  if (stamp !== elapsed.textContent) elapsed.textContent = stamp;
+  if (accessibleTime !== scrub.getAttribute("aria-valuetext")) scrub.setAttribute("aria-valuetext", accessibleTime);
+}
+
+function pause() {
+  if (!playing) return;
+  playing = false;
+  updateControls();
+}
+
+function clearQuiz() {
+  quizLocked = false;
+  quizButtons.forEach(button => {
+    delete button.dataset.state;
+    button.removeAttribute("aria-pressed");
+  });
+  get("quiz-mark").textContent = "？";
+  get("quiz-feedback").textContent = "選一個答案，即可看解析。";
+}
+
+function togglePlayback() {
+  if (playing) {
+    pause();
+    return;
+  }
+  if (currentTime >= duration) {
+    clearQuiz();
+    aInput.value = 3;
+    bInput.value = 4;
+    updateLab();
+    render(0);
+  }
+  lastFrame = 0;
+  playing = true;
+  updateControls();
+}
+
+function goToChapter(index) {
+  const chapter = chapters[clamp(index, 0, chapters.length - 1)];
+  proofOverride = null;
+  cancelAnimationFrame(proofFrame);
+  render(chapter.start);
+  updateControls();
+}
+
+function frame(now) {
+  if (playing && !document.hidden) {
+    const delta = lastFrame ? (now - lastFrame) / 1000 : 0;
+    render(currentTime + delta);
+    if (currentTime >= duration) pause();
+  }
+  lastFrame = now;
+  requestAnimationFrame(frame);
+}
+document.addEventListener("visibilitychange", () => { lastFrame = 0; });
+
+let proofFrame = 0;
+function selectProof(layout) {
+  pause();
+  cancelAnimationFrame(proofFrame);
+  proofOverride = layout;
+  const initial = proofPosition;
+  const start = performance.now();
+  function move(now) {
+    if (chapterIndex !== 3 || proofOverride !== layout) return;
+    const fraction = motion.matches ? 1 : clamp((now - start) / 780, 0, 1);
+    proofPosition = initial + (layout - initial) * smooth(fraction);
+    renderProof(proofPosition);
+    if (fraction < 1) proofFrame = requestAnimationFrame(move);
+  }
+  proofFrame = requestAnimationFrame(move);
+}
+proofButtons.forEach(button => button.addEventListener("click", () => selectProof(Number(button.dataset.layout))));
+for (const slider of [aInput,bInput]) {
+  slider.addEventListener("pointerdown", pause);
+  slider.addEventListener("input", () => { pause(); updateLab(); });
+}
+quizButtons.forEach(button => button.addEventListener("click", () => {
+  pause();
+  if (quizLocked) return;
+  quizButtons.forEach(option => {
+    delete option.dataset.state;
+    option.setAttribute("aria-pressed", String(option === button));
+  });
+  const answer = Number(button.dataset.answer);
+  if (answer === 13) {
+    quizLocked = true;
+    button.dataset.state = "right";
+    get("quiz-mark").textContent = "13";
+    get("quiz-feedback").textContent = "答對了！5² + 12² = 169，所以斜邊是 √169 = 13。";
+  } else {
+    button.dataset.state = "wrong";
+    get("quiz-feedback").textContent = answer === 17
+      ? "17 是兩股直接相加。試著先平方相加，再開平方根。"
+      : "斜邊是最長的一邊，應大於 12。試著再選一次。";
+  }
+}));
+
+chapterSelect.addEventListener("change", () => goToChapter(Number(chapterSelect.value)));
+scrub.addEventListener("input", () => {
+  proofOverride = null;
+  cancelAnimationFrame(proofFrame);
+  render(Number(scrub.value));
+  if (currentTime >= duration) pause();
+  updateControls();
+});
+playButton.addEventListener("click", togglePlayback);
+previousButton.addEventListener("click", () => goToChapter(chapterIndex - 1));
+nextButton.addEventListener("click", () => goToChapter(chapterIndex + 1));
+
+const fullscreen = get("fullscreen");
+if (!player.requestFullscreen || !document.fullscreenEnabled) fullscreen.hidden = true;
+fullscreen.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await player.requestFullscreen();
+  } catch {
+    fullscreen.title = "瀏覽器目前無法切換全螢幕";
+    fullscreen.setAttribute("aria-label", fullscreen.title);
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreen.title = document.fullscreenElement ? "離開全螢幕" : "全螢幕";
+  fullscreen.setAttribute("aria-label", fullscreen.title);
+});
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("button,input,select,textarea,[contenteditable]")) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    togglePlayback();
+  }
+  if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+    event.preventDefault();
+    goToChapter(chapterIndex + (event.code === "ArrowLeft" ? -1 : 1));
+  }
+});
+
+updateLab();
+render(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
